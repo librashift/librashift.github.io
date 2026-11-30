@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<!-- 上市前不讓搜尋引擎收錄；正式上市時拿掉這兩行，並刪掉 robots.txt -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
+<title>LibraShift 排班系統｜多店排班、工時與薪資條</title>
+<meta name="description" content="LibraShift 是 Windows 多店排班軟體，可整理班表、工時與薪資條。">
+<link rel="icon" type="image/png" href="img/logo-64.png">
+<link rel="apple-touch-icon" href="img/logo-192.png">
+<script>if('IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f6fa; --bg2:#ffffff; --surface:#ffffff; --ink:#1c1f26; --ink2:#3b414c; --muted:#5d6572; --line:#dde3eb;
+  --brand:#1d5fa3; --brand2:#2f73b6; --brand-soft:#e6eef7; --brand-ink:#ffffff;
+  --teal:#2c7a62; --teal-soft:#e3f1eb; --red:#a8473d; --red-soft:#f8e9e6; --amber:#8a6418; --amber-soft:#f8f0dc;
+  --violet:#5d4f9c; --violet-soft:#eeebf7;
+  --navy:#14263f; --navy2:#1c3150; --navy-line:#2a4166; --navy-ink:#eef2f7; --navy-muted:#a9b6c8; --navy-accent:#a9c8e6;
+  --shadow:0 2px 4px rgba(0,0,0,.04),0 16px 40px rgba(20,40,70,.11);
+  --radius:8px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1b1d21; --bg2:#22252a; --surface:#2a2d33; --ink:#eceef1; --ink2:#d1d5db; --muted:#a2a8b2; --line:#3a3e46;
+    --brand:#86b4dc; --brand2:#a2c5e4; --brand-soft:#23344a; --brand-ink:#10202f;
+    --teal:#86c2a8; --teal-soft:#1f3329; --red:#e0a39c; --red-soft:#3d2725; --amber:#d9bb78; --amber-soft:#3a3222;
+    --violet:#b5abe0; --violet-soft:#2d2940;
+    --navy:#151c27; --navy2:#1e2735; --navy-line:#2c3748; --navy-ink:#e8ecf1; --navy-muted:#a0abba; --navy-accent:#a2c5e4;
+    --shadow:0 2px 4px rgba(0,0,0,.35),0 16px 40px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:18px;
+  font-family:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--brand);text-decoration:none}
+img{max-width:100%;display:block}
+.nw{white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.narrow{max-width:860px}
+.center{text-align:center}
+.eyebrow{display:inline-block;font-size:15px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:3px 12px;border-radius:4px;margin-bottom:14px;white-space:nowrap}
+.h-xl{font-size:clamp(36px,7vw,76px);font-weight:800;line-height:1.14;margin:0}
+.h-l{font-size:clamp(28px,4.6vw,50px);font-weight:800;line-height:1.22;margin:0 0 16px}
+.h-m{font-size:clamp(21px,2.8vw,30px);font-weight:800;line-height:1.3;margin:0 0 10px}
+.lead{font-size:clamp(18px,2.1vw,22px);color:var(--muted);margin:0 auto;max-width:38em}
+.accent{color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 24px;border-radius:6px;font-weight:600;font-size:17px;border:1px solid transparent;white-space:nowrap;transition:background .15s,transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{background:var(--brand2)}
+.btn.ghost{color:var(--ink);background:var(--surface);border-color:var(--line)}
+.btn:disabled{cursor:default;transform:none;background:var(--brand);font-family:inherit;opacity:.92}
+section{padding:110px 0;position:relative}
+@media (max-width:700px){section{padding:76px 0}}
+.alt{background:var(--bg2)}
+
+/* reveal on scroll（只有在畫面下方、等待捲動的元素才先隱藏） */
+.js .reveal.pre{opacity:0;transform:translateY(36px)}
+.js .reveal{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.d1{transition-delay:.1s}.js .reveal.d2{transition-delay:.2s}.js .reveal.d3{transition-delay:.3s}.js .reveal.d4{transition-delay:.4s}
+
+/* hero 進場動畫 */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.js .hero .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.js .hero .rise.d1{animation-delay:.1s}.js .hero .rise.d2{animation-delay:.2s}.js .hero .rise.d3{animation-delay:.3s}.js .hero .rise.d4{animation-delay:.4s}
+
+/* nav */
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:800;font-size:18px;white-space:nowrap}
+.brand img{width:26px;height:26px;border-radius:5px}
+.brand small{font-size:15px;font-weight:600;color:var(--muted)}
+nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+nav a{color:var(--ink2);font-size:15px;padding:6px 10px;border-radius:4px;white-space:nowrap}
+nav a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+nav a.cta{background:var(--brand);color:var(--brand-ink);font-weight:600;padding:6px 14px;margin-left:6px}
+[id]{scroll-margin-top:72px}
+@media (max-width:1100px){
+  header.top{position:relative}
+  header.top .wrap{height:auto;align-items:flex-start;flex-direction:column;gap:4px;padding-top:10px;padding-bottom:8px}
+  nav a{padding:6px 8px}
+  nav a.cta{margin-left:0}
+  [id]{scroll-margin-top:16px}
+}
+/* 手機：選單改為單列、可左右滑動 */
+@media (max-width:700px){
+  nav{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 32px);margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  nav::-webkit-scrollbar{display:none}
+  nav a.cta{order:-1;margin-right:4px}
+}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:var(--brand)}
+
+/* Windows window frame around real screenshots */
+.win{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.titlebar{display:flex;align-items:center;gap:8px;height:32px;padding-left:12px;background:color-mix(in srgb,var(--bg) 70%,var(--surface));border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2);user-select:none;white-space:nowrap}
+.titlebar img{width:16px;height:16px;border-radius:3px}
+.titlebar .ctl{margin-left:auto;display:flex;height:100%}
+.titlebar .ctl i{width:46px;display:grid;place-items:center;color:var(--ink2)}
+.titlebar .ctl i.x:hover{background:#b23a2e;color:#fff}
+.shotlink{display:block;position:relative;cursor:zoom-in}
+.shot{width:100%;height:auto;background:#f4f7fb}
+.caption{font-size:15px;color:var(--muted);margin-top:10px;text-align:center}
+
+/* hero */
+.hero{padding:84px 0 40px;text-align:center;overflow:hidden}
+.hero .badge{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:5px 14px;border-radius:4px;margin-bottom:22px;white-space:nowrap}
+.hero .badge i{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal) 50%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hero .lead{margin-top:20px}
+.hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:30px 0 16px}
+.hero .chips{display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:17px;padding:0;margin:0;list-style:none}
+.hero .chips li{white-space:nowrap}
+.hero .chips li::before{content:"✓ ";color:var(--teal);font-weight:900}
+.stage{perspective:1600px;margin-top:56px}
+.tilt{transform-origin:center top;will-change:transform;max-width:1100px;margin:0 auto}
+
+/* statement lines (scroll-lit) */
+.statement{padding:140px 0}
+.statement p{font-size:clamp(26px,5vw,56px);font-weight:800;line-height:1.3;margin:0 0 .45em;transition:opacity .3s}
+.statement p:last-child{margin:0}
+.statement .ans{color:var(--brand)}
+
+/* sticky scrolly (speed) */
+.scrolly{display:grid;grid-template-columns:.8fr 1.4fr;gap:48px}
+.scrolly .steps{padding:min(8vh,80px) 0 min(28vh,280px)}
+.scrolly .step{min-height:min(72vh,720px);display:flex;flex-direction:column;justify-content:center;transition:opacity .5s}
+.js .scrolly.live .step{opacity:.25}
+.js .scrolly.live .step.on{opacity:1}
+.scrolly .step .num{font-size:15px;font-weight:800;color:var(--brand);margin-bottom:8px}
+.scrolly .step p{color:var(--muted);font-size:19px;margin:0}
+.scrolly .pin{position:sticky;top:max(72px,calc(50vh - 200px));align-self:start;margin-top:min(18vh,180px)}
+.scrolly code{font-family:Consolas,ui-monospace,monospace;background:var(--brand-soft);border-radius:4px;padding:1px 6px;font-size:.92em;color:var(--brand)}
+@media (max-width:900px){
+  .scrolly{grid-template-columns:1fr;gap:0}
+  .scrolly .pin{top:0;margin-top:20px;z-index:2;order:-1}
+  .scrolly .steps{padding:min(2vh,20px) 0 min(8vh,80px)}
+  .scrolly .step{min-height:min(56vh,520px);justify-content:flex-end;padding-bottom:min(5vh,48px)}
+}
+/* 整頁一次顯示時（例如截圖），步驟改為一般排列 */
+.scrolly.flat .steps{padding:24px 0 0}
+.scrolly.flat .step{min-height:0;padding:18px 0}
+.scrolly.flat .pin{position:static;margin-top:24px}
+.stack{position:relative}
+.stack .layer{transition:opacity .6s}
+#demo .stack{aspect-ratio:1503/643}
+.stack > picture + picture > .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top;background:var(--surface)}
+#demo .stack .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top}
+.stack .layer + .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top;background:var(--surface)}
+.mark{position:absolute;border:3px solid var(--brand);border-radius:4px;box-shadow:0 0 0 9999px rgba(10,20,40,.30);opacity:0;transition:opacity .5s,left .6s,top .6s,width .6s,height .6s;pointer-events:none}
+.mark.on{opacity:1}
+.js .in .mark.auto{opacity:1;transition-delay:.9s}
+
+/* split feature */
+.split{display:grid;grid-template-columns:.85fr 1.3fr;gap:56px;align-items:center}
+.split.rev{grid-template-columns:1.3fr .85fr}.split.rev .copy{order:2}
+@media (max-width:900px){.split,.split.rev{grid-template-columns:1fr;gap:32px}.split.rev .copy{order:0}}
+.copy p{color:var(--muted);font-size:19px;margin:0 0 20px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ticks li{display:grid;grid-template-columns:26px 1fr;gap:6px;font-size:18px}
+.ticks li::before{content:"";width:20px;height:20px;border-radius:4px;margin-top:3px;background:var(--teal-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%232c7a62' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/14px no-repeat}
+.ticks b{display:block}.ticks span{color:var(--muted);font-size:16px}
+.ticks.row{grid-template-columns:repeat(2,1fr);gap:20px 40px;max-width:900px;margin:40px auto 0}
+@media (max-width:700px){.ticks.row{grid-template-columns:1fr;max-width:560px}}
+.bigshot{max-width:1100px;margin:44px auto 0}
+.bigshot + .bigshot{margin-top:56px}
+.narrowshot{max-width:640px}
+.navy .caption{color:var(--navy-muted)}
+.navy .win{border-color:var(--navy-line)}
+@media (max-width:560px){.bigshot{margin-left:-16px;margin-right:-16px}.bigshot .win{border-radius:0;border-left:0;border-right:0}.bigshot .caption{padding:0 16px}}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:48px 0}
+@media (max-width:760px){.stats{grid-template-columns:1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.stat .big{font-size:clamp(40px,5vw,56px);font-weight:800;line-height:1;white-space:nowrap}
+.stat .big small{font-size:.36em;font-weight:700;color:var(--muted);margin-left:4px}
+.stat h3{margin:12px 0 6px;font-size:20px}
+.stat p{margin:0;color:var(--muted);font-size:16px}
+
+/* screenshot tabs */
+.atabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 auto 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px;width:max-content;max-width:100%}
+.atabs button{font:inherit;font-size:16px;font-weight:600;border:0;background:transparent;color:var(--ink2);padding:8px 18px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.atabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .25s,box-shadow .25s}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tile .ico{width:42px;height:42px;border-radius:6px;display:grid;place-items:center;font-size:21px;margin-bottom:12px}
+.tile h3{margin:0 0 6px;font-size:19px}
+.tile p{margin:0;color:var(--muted);font-size:16px}
+
+/* custom: 8 compact rule tiles */
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
+@media (max-width:900px){.rules{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:430px){.rules{grid-template-columns:1fr;gap:10px}}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .25s,box-shadow .25s}
+.rule:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.rule .ico{width:36px;height:36px;border-radius:6px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+.rule h3{margin:0 0 4px;font-size:18px;white-space:nowrap}
+.rule p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
+@media (max-width:400px){.rule{padding:14px}.rule p{font-size:15px}}
+
+/* navy (data safety) */
+.navy{background:var(--navy);color:var(--navy-ink)}
+.navy .lead{color:var(--navy-muted)}
+.navy .eyebrow{background:rgba(162,197,228,.14);color:var(--navy-accent)}
+.navy .tile{background:var(--navy2);border-color:var(--navy-line);color:var(--navy-ink)}
+.navy .tile p{color:var(--navy-muted)}
+.navy .tile .ico{background:rgba(162,197,228,.14)}
+
+/* large speed section */
+.wrap.wide{max-width:1360px}
+#speed .scrolly{grid-template-columns:.75fr 1.6fr;gap:56px}
+#speed .step .h-m{font-size:clamp(24px,2.6vw,34px)}
+#speed .scrolly .step p{font-size:20px}
+@media (max-width:900px){#speed .scrolly{grid-template-columns:1fr;gap:0}}
+@media (max-width:560px){#speed .scrolly .step p{font-size:18px}}
+/* spotlight over the speed screenshot */
+.spot{position:absolute;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(6,12,24,.56),0 0 0 6px rgba(255,255,255,.22);opacity:0;transform:scale(1.12);pointer-events:none;
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.7,.2,1),left .7s cubic-bezier(.2,.7,.2,1),top .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1),height .7s cubic-bezier(.2,.7,.2,1)}
+.spot.on{opacity:1;transform:none}
+.spot.on::after{content:"";position:absolute;inset:-2px;border-radius:8px;border:2px solid #fff;animation:spotpulse 2.4s ease-out .7s infinite}
+@keyframes spotpulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+.callout{position:absolute;max-width:44%;background:#fff;color:#1c1f26;border-radius:6px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);line-height:1.4;opacity:0;transform:translateY(6px);transition:opacity .45s ease .25s,transform .45s ease .25s;pointer-events:none}
+.callout.on{opacity:1;transform:none}
+.callout b{display:block;font-size:16px;color:#a8473d;white-space:nowrap}
+.callout span{display:block;font-size:14px;color:#3b414c;white-space:nowrap}
+@media (max-width:560px){.callout{padding:5px 9px}.callout b{font-size:14px}.callout span{display:none}}
+@media (prefers-reduced-motion:reduce){.spot,.callout{transition:none!important;transform:none!important}.spot.on::after{animation:none}}
+.mini{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.mini li{position:relative;padding-left:20px;color:var(--ink2);font-size:18px}
+.mini li::before{content:"";position:absolute;left:2px;top:.6em;width:9px;height:9px;border-radius:2px;background:var(--red)}
+@media (max-width:560px){.mini li{font-size:17px}}
+/* labor check list */
+.checks{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}
+
+.checks li{position:relative;padding-left:22px;font-size:17px;color:var(--ink2)}
+.checks li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:2px;background:var(--amber)}
+.copy p.note{font-size:15px;margin:0}
+/* price */
+.price-box{max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:48px 24px;box-shadow:var(--shadow)}
+.price-box .h-l{margin-bottom:10px}
+.price-box p{color:var(--muted);margin:0 0 26px}
+
+/* download steps */
+.dl{list-style:none;padding:0;margin:44px auto 0;max-width:680px;position:relative;counter-reset:dl}
+.dl::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:var(--line)}
+.dl li{position:relative;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;margin:0 0 14px}
+.dl li:last-child{margin-bottom:0}
+.dl .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--brand);background:var(--brand-soft);border:2px solid var(--bg2);box-shadow:0 0 0 1px var(--line);position:relative;z-index:1}
+.dl .t{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;font-size:18px}
+.pending-badge{display:inline-block;font-size:16px;font-weight:700;color:var(--amber);background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);padding:4px 14px;border-radius:4px;margin-top:4px}
+.dl-sub{color:var(--muted);margin:12px 0 0;font-size:17px}
+.dl.pending li{opacity:.62}
+.dl.pending .t{background:transparent;border-style:dashed;color:var(--ink2)}
+.dl.pending .n{background:var(--surface);color:var(--muted)}
+.dl-note{display:inline-block;font-size:15px;font-weight:600;color:var(--amber);background:var(--amber-soft);padding:4px 12px;border-radius:4px;margin-top:4px}
+.req{max-width:680px;margin:22px auto 0;display:flex;gap:10px 14px;align-items:flex-start;background:var(--brand-soft);border-radius:var(--radius);padding:16px 18px;font-size:16px;color:var(--ink2)}
+.req b{color:var(--brand);white-space:nowrap}
+
+/* faq */
+.faq{max-width:840px;margin:44px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+details{border-bottom:1px solid var(--line);padding:18px 22px}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:4px;transition:transform .25s;flex:none}
+details[open] summary::after{transform:rotate(-135deg);margin-top:9px}
+details p{color:var(--muted);margin:10px 0 0;font-size:17px}
+
+/* contact */
+.contact-card{max-width:620px;margin:36px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;text-align:center}
+.contact-card p{color:var(--muted);margin:0 0 14px}
+.contact-card a{font-weight:700;font-size:19px;overflow-wrap:anywhere}
+
+.final{text-align:center;padding:130px 0}
+footer{padding:26px 0 44px;color:var(--muted);font-size:15px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+footer .links{display:flex;gap:6px 16px;flex-wrap:wrap}
+footer .links a{white-space:nowrap}
+footer .mail{overflow-wrap:anywhere}
+
+@media (max-width:560px){
+  .hero{padding-top:56px}
+  .scrolly .step{min-height:0;padding:22px 0}
+  .js .scrolly.live .step{opacity:1}
+  .titlebar .ctl i{width:30px}
+  .atabs button{padding:8px 12px}
+  .price-box{padding:40px 18px}
+  .dl li{grid-template-columns:40px 1fr;gap:12px}
+  .dl .n{width:40px;height:40px;font-size:17px}
+  .dl::before{left:19px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal,.js .reveal.pre{opacity:1!important;transform:none!important;transition:none!important}
+  .js .hero .rise{animation:none}
+  .statement p{opacity:1!important}
+  .tilt{transform:none!important}
+  .hero .badge i{animation:none}
+}
+.hero{min-height:calc(100svh - 64px);display:flex;align-items:center}
+/* 避免段落最後一行只剩一兩個字 */
+p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
+@media (max-width:560px){body{font-size:17px}.scrolly .step p,.copy p{font-size:18px}.ticks li{font-size:17px}.dl .t{font-size:17px}summary{font-size:18px}}
+.hero>.wrap{width:100%}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="c-min" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1"/></symbol>
+  <symbol id="c-max" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+  <symbol id="c-x" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/logo-64.png" alt=""><span>LibraShift <small>排班系統</small></span></a>
+    <nav aria-label="主要選單">
+      <a href="#speed">快速排班</a>
+      <a href="#staffing">人力分布</a>
+      <a href="#check">排班檢查</a>
+      <a href="#cross">跨店支援</a>
+      <a href="#data">人力成本</a>
+      <a href="#payroll">工時薪資</a>
+      <a href="#data-safety">資料安全</a>
+      <a href="#faq">常見問題</a>
+      <a href="#contact">聯絡</a>
+      <a class="cta" href="#download">下載</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <span class="badge rise"><i></i>Windows 版・即將上架</span>
+    <h1 class="h-xl rise d1"><span class="nw">LibraShift</span> <span class="nw">排班系統</span></h1>
+    <p class="h-xl rise d2 accent"><span class="nw">告別紙本排班。</span></p>
+    <p class="lead rise d3"><span class="nw">專為多店經營設計的</span><span class="nw"> Windows 排班軟體，</span><span class="nw">工時自動計算。</span></p>
+    <div class="actions rise d4">
+      <button class="btn primary" type="button" disabled>即將在 Microsoft Store 上架</button>
+      <a class="btn ghost" href="#download">如何下載</a>
+    </div>
+    <ul class="chips rise d4">
+      <li>日常離線使用，免註冊</li>
+      <li>內建示範門市</li>
+      <li>資料保存在本機</li>
+    </ul>
+  </div>
+</div>
+
+<!-- STATEMENT -->
+<section class="statement">
+  <div class="wrap narrow">
+    <p class="lit"><span class="nw">一週的班表，</span><span class="nw">耗去一整晚。</span></p>
+    <p class="lit"><span class="nw">跨店支援，</span><span class="nw">難以核對。</span></p>
+    <p class="lit"><span class="nw">月底工時，</span><span class="nw">仍靠手算。</span></p>
+    <p class="lit ans"><span class="nw">現在，</span><span class="nw">有更好的方式。</span></p>
+  </div>
+</section>
+
+<!-- SPEED -->
+<section id="speed">
+  <div class="wrap wide">
+    <div class="center reveal">
+      <span class="eyebrow">快速排班</span>
+      <h2 class="h-l"><span class="nw">四個步驟，</span><span class="nw">完成一週班表。</span></h2>
+      <p class="lead">向下捲動，檢視實際操作畫面。</p>
+    </div>
+    <div class="scrolly">
+      <div class="steps">
+        <div class="step" data-step="1"><div class="num">01</div><h3 class="h-m"><span class="nw">依員工習慣，</span><span class="nw">推薦班段。</span></h3><p>在班表格按右鍵，選單最上方即列出這位員工近 8 週在本店常上的班段，點選即可填入。</p></div>
+        <div class="step" data-step="2"><div class="num">02</div><h3 class="h-m"><span class="nw">輸入數字，</span><span class="nw">即成班次。</span></h3><p>輸入 <code>7</code> 即為 7~15 班，快捷鍵可依門市自訂。亦可使用「複製上週」沿用前一週班表。</p></div>
+        <div class="step" data-step="3"><div class="num">03</div><h3 class="h-m"><span class="nw">請假與支援，</span><span class="nw">同一張表。</span></h3><p>請假與跨店支援皆標示在班表上。無論開啟哪家門市的班表，員工都能立即找到自己的班次。</p></div>
+        <div class="step" data-step="4"><div class="num">04</div><h3 class="h-m"><span class="nw">缺班時段，</span><span class="nw">即時標示。</span></h3><p>系統依各店營業時間，以紅色標出無人上班的時段。</p><ul class="mini"><li>營業時間外不列為缺班</li><li>點選紅格即可開啟補人</li><li>日期標題可查看各時段人數</li></ul></div>
+      </div>
+      <div class="pin">
+        <div class="win demo" id="demo">
+          <div class="titlebar"><img src="img/logo-64.png" alt="">LibraShift<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+          <div class="stack">
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-1-m.webp" width="809" height="585"><img class="shot layer" data-step="1" data-label="推薦班段" data-note="依近 8 週紀錄列出" data-x="44" data-y="38" data-w="30" data-h="46.5" data-mx="24.6" data-my="41.7" data-mw="55.7" data-mh="51.1" alt="班表格按右鍵，選單最上方列出推薦班段" src="img/shots/crop/speed-1.webp" width="1503" height="643" data-full="img/shots/speed-1.webp" data-dratio="1503/643" data-mratio="809/585"></picture>
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-2-m.webp" width="831" height="528"><img class="shot layer" data-step="2" data-label="直接輸入" data-note="輸入 7 即為 7~15" data-x="27.4" data-y="22" data-w="12.9" data-h="13.5" data-mx="36.7" data-my="27.5" data-mw="25" data-mh="16.9" alt="直接在班表格輸入班段" style="opacity:0" src="img/shots/crop/speed-2.webp" width="1600" height="653" data-full="img/shots/speed-2.webp" data-dratio="1600/653" data-mratio="831/528"></picture>
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-3-m.webp" width="900" height="441"><img class="shot layer" data-step="3" data-label="支援人員" data-note="他店支援者列於此區" data-x="0.4" data-y="30" data-w="98.8" data-h="37" data-mx="0" data-my="27" data-mw="100" data-mh="50" alt="請假與跨店支援標示於班表" style="opacity:0" src="img/shots/crop/speed-3.webp" width="1600" height="517" data-full="img/shots/speed-3.webp" data-dratio="1600/517" data-mratio="900/441"></picture>
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-4-m.webp" width="878" height="447"><img class="shot layer" data-step="4" data-label="缺班時段" data-note="紅色格為無人上班的時段" data-x="13.8" data-y="73.2" data-w="71.5" data-h="18.4" data-mx="39.5" data-my="63.2" data-mw="47.6" data-mh="25.2" alt="缺班時段以紅色標示" style="opacity:0" src="img/shots/crop/speed-4.webp" width="1600" height="573" data-full="img/shots/speed-4.webp" data-dratio="1600/573" data-mratio="878/447"></picture>
+            <div class="spot" id="spot" aria-hidden="true"></div>
+            <div class="callout" id="callout" aria-hidden="true"><b></b><span></span></div>
+          </div>
+        </div>
+        <p class="caption">實際程式畫面（示範資料）</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAFFING -->
+<section id="staffing" class="alt">
+  <div class="wrap split">
+    <div class="copy reveal">
+      <span class="eyebrow">人力分布</span>
+      <h2 class="h-l"><span class="nw">各時段人力，</span><br><span class="nw">停留即可查看。</span></h2>
+      <p>滑鼠停在班表的日期標題上，即顯示當天的在班人數圖。</p>
+      <ul class="ticks">
+        <li><div><b>每 30 分鐘在班人數</b><span>以長條圖呈現當天各時段人數，並標示最多人數。</span></div></li>
+        <li><div><b>缺班狀態</b><span>同時標示當天是否有缺班時段。</span></div></li>
+        <li><div><b>前 4 週平均</b><span>虛線為前 4 週同一天的平均人數，便於比較。</span></div></li>
+      </ul>
+    </div>
+    <div class="reveal d2">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">LibraShift<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink spotwrap" href="img/shots/staffing.webp" target="_blank" rel="noopener" data-x="22.3" data-y="22.5" data-w="55.7" data-h="53.1" data-mx="5.8" data-my="11.9" data-mw="86.7" data-mh="78.9" data-label="在班人數圖" data-note="每 30 分鐘一格">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/staffing-m.webp" width="900" height="462"><img class="shot" alt="日期標題上的在班人數圖" loading="lazy" src="img/shots/crop/staffing.webp" width="1600" height="785" data-full="img/shots/staffing.webp" data-dratio="1600/785" data-mratio="900/462"></picture>
+          <div class="spot static" aria-hidden="true"></div>
+          <div class="callout static" aria-hidden="true"><b></b><span></span></div>
+        </a>
+      </div>
+      <p class="caption">日期標題上的在班人數圖</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHECK -->
+<section id="check">
+  <div class="wrap split rev">
+    <div class="copy reveal">
+      <span class="eyebrow">排班檢查</span>
+      <h2 class="h-l"><span class="nw">排班風險，</span><br><span class="nw">儲存前先提醒。</span></h2>
+      <p>勞基法檢查會列出本週的常見風險，僅作提醒，不影響儲存。檢查項目與門檻可於店家設定調整。</p>
+      <ul class="checks">
+        <li>每日工時超過 8 或 12 小時</li>
+        <li>連續上班超過 4 小時未休息</li>
+        <li>七日內超過 40 小時</li>
+        <li>七日內上班超過 5 天</li>
+        <li>兩班間隔少於 11 小時</li>
+        <li>連續上班 7 天以上</li>
+        <li>班次重疊、與請假衝突</li>
+        <li>營業時間內的缺班時段</li>
+      </ul>
+      <p class="note">檢查結果僅供參考；未顯示問題，不代表符合勞動法令。</p>
+    </div>
+    <div class="reveal d2">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">勞基法檢查<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink" href="img/shots/labor-check.webp" target="_blank" rel="noopener">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/labor-check-m.webp" width="689" height="691"><img class="shot" alt="勞基法檢查：本週風險提醒清單" loading="lazy" src="img/shots/crop/labor-check.webp" width="1600" height="731" data-full="img/shots/labor-check.webp" data-dratio="1600/731" data-mratio="689/691"></picture>
+        </a>
+      </div>
+      <p class="caption">勞基法檢查：依員工與日期列出提醒</p>
+    </div>
+  </div>
+</section>
+
+<!-- CROSS STORE -->
+<section id="cross" class="alt">
+  <div class="wrap split">
+    <div class="copy reveal">
+      <span class="eyebrow">跨店支援</span>
+      <h2 class="h-l"><span class="nw">跨店支援，</span><br><span class="nw">各店班表同步呈現。</span></h2>
+      <p>員工跨店支援時，班次會同時顯示於原門市與支援門市的班表，並列入支援門市的「支援人員」區。無論開啟哪家門市的班表，都能立即確認自己的班次。</p>
+      <ul class="ticks">
+        <li><div><b>一格登記兩店班次</b><span>在東區店輸入「7~11 / 西區店15~19」，兩家門市的班表皆會顯示。</span></div></li>
+        <li><div><b>衝突自動提示</b><span>同時段重複排班或與請假衝突時，立即標示。</span></div></li>
+        <li><div><b>工時合併計算</b><span>各店工時合併計入同一張薪資條。</span></div></li>
+      </ul>
+    </div>
+    <div class="reveal d2">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">LibraShift<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink spotwrap" href="img/shots/week-preview.png" target="_blank" rel="noopener" data-x="0.4" data-y="59.5" data-w="98.8" data-h="37.3" data-mx="0" data-my="18.9" data-mw="100" data-mh="74.6" data-label="支援人員" data-note="他店支援者列於此區">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/week-preview-m.webp" width="900" height="477"><img class="shot" alt="東區店班表下方的支援人員區" loading="lazy" src="img/shots/crop/week-preview.webp" width="1600" height="869" data-full="img/shots/week-preview.png" data-dratio="1600/869" data-mratio="900/477"></picture>
+          <div class="spot static" aria-hidden="true"></div>
+          <div class="callout static" aria-hidden="true"><b></b><span></span></div>
+        </a>
+      </div>
+      <p class="caption">西區店人員前來支援，自動列於「支援人員」區</p>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">人力成本分析</span>
+      <h2 class="h-l"><span class="nw">每家門市的人力成本，</span><br><span class="nw">一目了然。</span></h2>
+      <p class="lead"><span class="nw">各店薪資成本、工時與人數並列比較，</span><span class="nw">每月趨勢以折線圖呈現。</span></p>
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><div class="big"><span data-count="3">3</span><small>種檢視</small></div><h3>比較、趨勢、交叉</h3><p>各店比較、每月趨勢折線圖、門市 × 月份交叉表。</p></div>
+      <div class="stat reveal d1"><div class="big"><span data-count="5">5</span><small>項指標</small></div><h3>一鍵切換</h3><p>薪資成本、實發、工時、每工時成本、人數。</p></div>
+      <div class="stat reveal d2"><div class="big">本週</div><h3>成本小卡</h3><p>摘要顯示各店本週預估人力成本，並可與上週比較。</p></div>
+    </div>
+    <div class="reveal tabgroup">
+      <div class="atabs" role="tablist" aria-label="人力成本分析畫面">
+        <button role="tab" aria-selected="true" data-img="analysis" data-title="門市薪資分析">各店比較</button>
+        <button role="tab" aria-selected="false" data-img="trend" data-title="每月趨勢">每月趨勢</button>
+        <button role="tab" aria-selected="false" data-img="overview" data-title="薪資總覽">薪資總覽</button>
+      </div>
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt=""><span class="ttl">門市薪資分析</span><span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink" href="img/shots/analysis.webp" target="_blank" rel="noopener">
+          <div class="stack">
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/analysis-m.webp" width="900" height="718"><img class="shot layer" data-key="analysis" alt="各店全年薪資成本比較" loading="lazy" src="img/shots/crop/analysis.webp" width="1600" height="727" data-full="img/shots/analysis.webp" data-dratio="1600/727" data-mratio="900/718"></picture>
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/trend-m.webp" width="900" height="716"><img class="shot layer" data-key="trend" alt="各店每月薪資成本趨勢折線圖" loading="lazy" style="opacity:0" src="img/shots/crop/trend.webp" width="1600" height="727" data-full="img/shots/trend.webp" data-dratio="1600/727" data-mratio="900/716"></picture>
+            <picture><source media="(max-width:640px)" srcset="img/shots/crop/overview-m.webp" width="900" height="722"><img class="shot layer" data-key="overview" alt="各店員工工時與薪資總覽" loading="lazy" style="opacity:0" src="img/shots/crop/overview.webp" width="1600" height="726" data-full="img/shots/overview.webp" data-dratio="1600/726" data-mratio="900/722"></picture>
+          </div>
+        </a>
+      </div>
+      <p class="caption">實際程式畫面（示範資料）</p>
+    </div>
+  </div>
+</section>
+
+<!-- PAYROLL -->
+<section id="payroll" class="alt">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">工時與薪資</span>
+      <h2 class="h-l"><span class="nw">工時自動計算，</span><span class="nw">金額依自訂規則。</span></h2>
+      <p class="lead">班表完成後，工時即自動分類。<br><span class="nw">單價與加扣項目可自行設定，</span><span class="nw">月底直接產出薪資條。</span></p>
+    </div>
+    <ul class="ticks row reveal">
+      <li><div><b>工時分類完整</b><span>平日、大夜、國定假日與加班分開整理。</span></div></li>
+      <li><div><b>出勤明細可查</b><span>每日班次與時數，與薪資條一致。</span></div></li>
+      <li><div><b>常用項目存成範本</b><span>加給與扣款存成範本，下次一鍵套用。</span></div></li>
+      <li><div><b>既有月份受保護</b><span>需調整時使用「更正薪資」，原紀錄將完整保留。</span></div></li>
+    </ul>
+    <figure class="bigshot reveal">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">薪資條<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink" href="img/shots/payslip-crop.webp" target="_blank" rel="noopener">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/payslip-crop-m.webp" width="900" height="766"><img class="shot" alt="薪資條：工時與加班依班表自動帶入" loading="lazy" src="img/shots/crop/payslip-crop.webp" width="1600" height="681" data-full="img/shots/payslip-crop.webp" data-dratio="1600/681" data-mratio="900/766"></picture>
+        </a>
+      </div>
+      <figcaption class="caption">薪資條（點擊圖片可放大）</figcaption>
+    </figure>
+    <figure class="bigshot reveal">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">全店薪資規則<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink" href="img/shots/pay_rules.webp" target="_blank" rel="noopener">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/pay_rules-m.webp" width="900" height="1042"><img class="shot" alt="全店薪資規則設定" loading="lazy" src="img/shots/crop/pay_rules.webp" width="1600" height="1027" data-full="img/shots/pay_rules.webp" data-dratio="1600/1027" data-mratio="900/1042"></picture>
+        </a>
+      </div>
+      <figcaption class="caption">全店薪資規則（點擊圖片可放大）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- CUSTOM -->
+<section id="custom">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">彈性設定</span>
+      <h2 class="h-l"><span class="nw">每家門市的規則，</span><span class="nw">都能自行設定。</span></h2>
+      <p class="lead">依各店運作方式設定一次，即可持續套用。</p>
+    </div>
+    <div class="rules">
+      <div class="rule reveal"><div class="ico" style="background:var(--brand-soft)">🏪</div><h3>店名與抬頭</h3><p>顯示於班表與薪資條 PDF。</p></div>
+      <div class="rule reveal d1"><div class="ico" style="background:var(--teal-soft)">🕘</div><h3>營業時間</h3><p>24 小時、每日不同、公休日。</p></div>
+      <div class="rule reveal d2"><div class="ico" style="background:var(--amber-soft)">⚡</div><h3>常用班別</h3><p>快速輸入，並提供班段建議。</p></div>
+      <div class="rule reveal d3"><div class="ico" style="background:var(--violet-soft)">☕</div><h3>休息扣除</h3><p>班次較長時自動扣除休息時間。</p></div>
+      <div class="rule reveal"><div class="ico" style="background:var(--red-soft)">🎌</div><h3>國定假日</h3><p>依官方日期自動帶入。</p></div>
+      <div class="rule reveal d1"><div class="ico" style="background:var(--brand-soft)">🌙</div><h3>夜班時段</h3><p>可設定大夜時段，工時另列。</p></div>
+      <div class="rule reveal d2"><div class="ico" style="background:var(--teal-soft)">⏱️</div><h3>加班規則</h3><p>每天超過 8 小時列計加班。</p></div>
+      <div class="rule reveal d3"><div class="ico" style="background:var(--amber-soft)">✅</div><h3>勞基法提醒</h3><p>提醒門檻可自行調整。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MORE -->
+<section id="more" class="alt">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">匯出與分享</span>
+      <h2 class="h-l"><span class="nw">班表完成，</span><span class="nw">即可分享給員工。</span></h2>
+    </div>
+    <div class="tiles">
+      <div class="tile reveal"><div class="ico" style="background:var(--teal-soft)">🖼️</div><h3>週班表</h3><p>PDF 列印，PNG 圖片便於分享至手機。</p></div>
+      <div class="tile reveal d1"><div class="ico" style="background:var(--brand-soft)">📄</div><h3>薪資條與薪資總覽</h3><p>核對完成後，匯出為 PDF。</p></div>
+      <div class="tile reveal d2"><div class="ico" style="background:var(--amber-soft)">📊</div><h3>工時表</h3><p>匯出 Excel 或 CSV，便於交付會計。</p></div>
+    </div>
+    <figure class="bigshot reveal">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">LibraShift<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink spotwrap" href="img/shots/export.webp" target="_blank" rel="noopener" data-x="68.1" data-y="7.8" data-w="31.2" data-h="12.1" data-mx="39.3" data-my="14.1" data-mw="59.5" data-mh="21.9" data-label="匯出" data-note="週班表 PDF 與圖片">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/export-m.webp" width="900" height="428"><img class="shot" alt="匯出選單：週班表 PDF 與班表圖片 PNG" loading="lazy" src="img/shots/crop/export.webp" width="1600" height="725" data-full="img/shots/export.webp" data-dratio="1600/725" data-mratio="900/428"></picture>
+          <div class="spot static" aria-hidden="true"></div>
+          <div class="callout static" aria-hidden="true"><b></b><span></span></div>
+        </a>
+      </div>
+      <figcaption class="caption">右上角「匯出」：週班表 PDF 與班表圖片</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- DATA SAFETY -->
+<section id="data-safety" class="navy">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">資料安全</span>
+      <h2 class="h-l"><span class="nw">您的資料，</span><span class="nw">由您保管。</span></h2>
+      <p class="lead">資料保存在您的電腦。<br>日常使用無需連網，也無需註冊。</p>
+    </div>
+    <div class="tiles">
+      <div class="tile reveal"><div class="ico">🔒</div><h3>免註冊</h3><p>開啟程式即可使用。</p></div>
+      <div class="tile reveal d1"><div class="ico">💾</div><h3>備份與還原</h3><p>可隨時匯出備份檔，需要時再還原。</p></div>
+      <div class="tile reveal d2"><div class="ico">💻</div><h3>更換電腦</h3><p>於舊電腦匯出，在新電腦還原即可。</p></div>
+    </div>
+    <figure class="bigshot narrowshot reveal">
+      <div class="win">
+        <div class="titlebar"><img src="img/logo-64.png" alt="">備份與還原<span class="ctl"><i><svg width="10" height="10"><use href="#c-min"/></svg></i><i><svg width="10" height="10"><use href="#c-max"/></svg></i><i class="x"><svg width="10" height="10"><use href="#c-x"/></svg></i></span></div>
+        <a class="shotlink" href="img/shots/backup.webp" target="_blank" rel="noopener">
+          <picture><source media="(max-width:640px)" srcset="img/shots/crop/backup-m.webp" width="753" height="400"><img class="shot" alt="備份與還原設定畫面" loading="lazy" src="img/shots/crop/backup.webp" width="1298" height="1142" data-full="img/shots/backup.webp" data-dratio="1298/1142" data-mratio="753/400"></picture>
+        </a>
+      </div>
+      <figcaption class="caption">重要操作前自動備份，也可隨時手動備份</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download" class="alt">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">下載</span>
+      <h2 class="h-l"><span class="nw">如何下載與安裝</span><span class="nw">（Windows）</span></h2>
+      <span class="pending-badge">待上架</span>
+      <p class="dl-sub">目前尚未上架；上架後可依下列步驟安裝。</p>
+    </div>
+    <ol class="dl pending" aria-label="上架後的下載步驟">
+      <li class="reveal"><span class="n" aria-hidden="true">1</span><div class="t">在 Windows 10 或 11 開啟 <span class="nw">Microsoft Store。</span></div></li>
+      <li class="reveal d1"><span class="n" aria-hidden="true">2</span><div class="t">在商店中搜尋<span class="nw">「LibraShift 排班系統」。</span></div></li>
+      <li class="reveal d2"><span class="n" aria-hidden="true">3</span><div class="t">在商店頁面按「取得」。</div></li>
+      <li class="reveal d3"><span class="n" aria-hidden="true">4</span><div class="t">按「安裝」，完成後從開始功能表開啟。</div></li>
+      <li class="reveal d4"><span class="n" aria-hidden="true">5</span><div class="t">首次開啟時，依引導建立門市與員工資料。</div></li>
+    </ol>
+    <div class="req reveal"><b>系統需求</b><span><span class="nw">Windows 10 1809</span> 以上或 <span class="nw">Windows 11</span>，<span class="nw">64 位元（x64）電腦</span></span></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center reveal">
+      <h2 class="h-l">常見問題</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>支援哪些 Windows？</summary>
+        <p>Windows 10 1809 以上或 Windows 11，需 64 位元（x64）電腦。建議螢幕 1920 × 1080。</p>
+      </details>
+      <details>
+        <summary>日常使用需要連網或註冊嗎？</summary>
+        <p>日常使用可離線，免註冊。選用的 Google 請假表單在讀取時需要連網。</p>
+      </details>
+      <details>
+        <summary>可以先以示範資料試用嗎？</summary>
+        <p>可以。程式內建示範門市，可試排班表並產生薪資條。</p>
+      </details>
+      <details>
+        <summary>更換電腦時如何保留資料？</summary>
+        <p>先於舊電腦匯出備份，再於新電腦還原。</p>
+      </details>
+      <details>
+        <summary>可以匯出哪些格式？</summary>
+        <p>週班表：PDF、PNG 圖片。薪資條與薪資總覽：PDF。工時表：Excel 或 CSV。</p>
+      </details>
+      <details>
+        <summary>勞基法檢查會影響儲存嗎？</summary>
+        <p>不會。勞基法檢查僅作提醒，不會更改班表或薪資，也不會阻擋儲存。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="alt">
+  <div class="wrap center">
+    <div class="reveal">
+      <h2 class="h-l">聯絡</h2>
+    </div>
+    <div class="contact-card reveal d1">
+      <p>使用上如有問題，歡迎來信。<br>請附上程式版本與畫面訊息，並遮蔽員工及薪資資料。</p>
+      <a href="mailto:yhua6466@gmail.com">yhua6466<wbr>@gmail.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="launch" class="final">
+  <div class="wrap reveal">
+    <h2 class="h-xl" style="font-size:clamp(34px,6vw,64px)"><span class="nw">多店排班，</span><span class="nw">化繁為簡。</span></h2>
+    <p class="lead" style="margin-top:16px"><span class="nw">LibraShift 排班系統，</span><span class="nw">為多店經營者設計。</span></p>
+    <div style="margin-top:30px">
+      <button class="btn primary" type="button" disabled>即將在 Microsoft Store 上架</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Sien Studio（個人開發者）</div>
+    <div class="links"><a href="privacy.html">隱私權政策</a><a href="terms.html">使用條款</a><a class="mail" href="mailto:yhua6466@gmail.com">yhua6466<wbr>@gmail.com</a></div>
+    <div>畫面中的門市、人員與金額皆為示範資料。</div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  // 視窗高到能一次看完整頁（例如整頁截圖）時，全部直接顯示，不做捲動效果
+  const tall = () => innerHeight >= root.scrollHeight * 0.6;
+  const fmt = n => n.toLocaleString('en-US');
+
+  function countUp(el) {
+    const to = +el.dataset.count;
+    if (reduce || !to) { el.textContent = fmt(to); return; }
+    const dur = 1200, t0 = performance.now();
+    const tick = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.max(1, Math.round(to * e)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // 只把「還在畫面下方」的元素先藏起來；已在畫面中的直接顯示
+  const reveals = [...document.querySelectorAll('.reveal')];
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      el.classList.remove('pre');
+      el.classList.add('in');
+      el.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.15 });
+  if (!reduce && !tall()) {
+    reveals.forEach(el => {
+      if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pre'); io.observe(el); }
+      else el.classList.add('in');
+    });
+  } else {
+    reveals.forEach(el => el.classList.add('in'));
+  }
+
+  // 快速排班：每個步驟切換對應的畫面
+  const scrolly = document.querySelector('.scrolly');
+  const speedLayers = [...document.querySelectorAll('#demo .layer')];
+  const spot = document.getElementById('spot'), callout = document.getElementById('callout');
+  // 手機用直式裁切圖（<picture>），聚光框座標也換成手機版
+  const phone = matchMedia('(max-width:640px)');
+  const boxOf = d => (phone.matches && d.mw) ? [+d.mx, +d.my, +d.mw, +d.mh] : (d.w ? [+d.x, +d.y, +d.w, +d.h] : null);
+  function placeSpot(l) {
+    const b = l && boxOf(l.dataset);
+    if (!b) { spot.classList.remove('on'); callout.classList.remove('on'); return; }
+    const [x, y, w, h] = b;
+    Object.assign(spot.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' });
+    callout.querySelector('b').textContent = l.dataset.label || '';
+    callout.querySelector('span').textContent = l.dataset.note || '';
+    // 說明標籤：放在框的下方，空間不足時放上方；左右不超出畫面
+    const below = y + h < 68;
+    callout.style.top = below ? (y + h + 3) + '%' : '';
+    callout.style.bottom = below ? '' : (100 - y + 3) + '%';
+    const left = Math.min(Math.max(x, 2), 56);
+    callout.style.left = left + '%';
+    spot.classList.remove('on'); callout.classList.remove('on');
+    void spot.offsetWidth;
+    spot.classList.add('on'); callout.classList.add('on');
+  }
+  const demoStack = document.querySelector('#demo .stack');
+  let curStep = 1;
+  phone.addEventListener('change', () => setStep(curStep));
+  function setStep(s) {
+    speedLayers.forEach(l => l.style.opacity = +l.dataset.step === s ? 1 : 0);
+    const act = speedLayers.find(l => +l.dataset.step === s);
+    if (act) demoStack.style.aspectRatio = phone.matches ? act.dataset.mratio : act.dataset.dratio;
+    curStep = s;
+    placeSpot(speedLayers.find(l => +l.dataset.step === s));
+    document.querySelectorAll('.scrolly .step').forEach(x => x.classList.toggle('on', +x.dataset.step === s));
+  }
+  if (!tall()) {
+    scrolly.classList.add('live');
+    const stepIo = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) setStep(+en.target.dataset.step); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('.scrolly .step').forEach(st => stepIo.observe(st));
+    setStep(1);
+  } else {
+    scrolly.classList.add('flat');
+    setStep(4);
+    document.querySelectorAll('.scrolly .step').forEach(x => x.classList.remove('on'));
+  }
+
+  // 單張截圖的聚光框（data-x/y/w/h 為圖片上的百分比；留空則不顯示）
+  document.querySelectorAll('.spotwrap').forEach(w => {
+    const d = w.dataset, sp = w.querySelector('.spot'), co = w.querySelector('.callout');
+    if (!d.w) { sp.remove(); co.remove(); return; }
+    const put = () => {
+    const [x, y, ww, h] = boxOf(d);
+    Object.assign(sp.style, { left: x + '%', top: y + '%', width: ww + '%', height: h + '%' });
+    co.querySelector('b').textContent = d.label || '';
+    co.querySelector('span').textContent = d.note || '';
+    const below = y + h < 68;
+    co.style.top = below ? (y + h + 3) + '%' : '';
+    co.style.bottom = below ? '' : (100 - y + 3) + '%';
+    co.style.left = Math.min(Math.max(x, 2), 56) + '%';
+    };
+    put();
+    phone.addEventListener('change', put);
+    const host = w.closest('.reveal');
+    const on = () => { sp.classList.add('on'); co.classList.add('on'); };
+    if (!host || host.classList.contains('in')) on();
+    else new MutationObserver((m, o) => { if (host.classList.contains('in')) { on(); o.disconnect(); } }).observe(host, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // 截圖分頁：每一組各自切換，未點選時每 4.5 秒自動輪播
+  document.querySelectorAll('.tabgroup').forEach(g => {
+    const tabs = [...g.querySelectorAll('.atabs button')];
+    const layers = [...g.querySelectorAll('.stack img')];
+    const link = g.querySelector('.shotlink'), ttl = g.querySelector('.ttl');
+    let cur = 0, picked = false;
+    const show = i => {
+      cur = i;
+      tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
+      layers.forEach(l => l.style.opacity = l.dataset.key === tabs[i].dataset.img ? 1 : 0);
+      const shown = layers.find(l => l.dataset.key === tabs[i].dataset.img);
+      link.href = shown ? (shown.dataset.full || shown.getAttribute('src')) : link.href;
+      if (ttl) ttl.textContent = tabs[i].dataset.title;
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => { picked = true; show(i); }));
+    if (!reduce && !tall()) setInterval(() => { if (!picked && !document.hidden) show((cur + 1) % tabs.length); }, 4500);
+  });
+
+  const prog = document.getElementById('progress');
+  const lines = [...document.querySelectorAll('.statement .lit')];
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const h = root.scrollHeight - innerHeight;
+    prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+    if (reduce || tall()) { lines.forEach(l => l.style.opacity = ''); return; }
+    lines.forEach(l => {
+      const b = l.getBoundingClientRect();
+      const d = Math.abs(b.top + b.height / 2 - innerHeight * 0.5) / (innerHeight * 0.5);
+      l.style.opacity = Math.max(0.15, 1 - d * 1.3).toFixed(2);
+    });
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
