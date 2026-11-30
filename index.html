@@ -9,6 +9,21 @@
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <title>LibraShift 排班系統｜多店排班、工時與薪資條</title>
 <meta name="description" content="LibraShift 是 Windows 多店排班軟體，可整理班表、工時與薪資條。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LibraShift 排班系統">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="LibraShift 排班系統">
+<meta property="og:description" content="告別紙本排班。多店排班、班段推薦、工時與薪資試算，Windows 版即將上架。">
+<meta property="og:url" content="https://librashift.github.io/">
+<meta property="og:image" content="https://librashift.github.io/img/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LibraShift 排班系統：告別紙本排班。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LibraShift 排班系統">
+<meta name="twitter:description" content="告別紙本排班。多店排班、班段推薦、工時與薪資試算，Windows 版即將上架。">
+<meta name="twitter:image" content="https://librashift.github.io/img/og.png">
 <link rel="icon" type="image/png" href="img/logo-64.png">
 <link rel="apple-touch-icon" href="img/logo-192.png">
 <script>if('IntersectionObserver' in window)document.documentElement.classList.add('js')</script>
@@ -87,12 +102,19 @@ nav a.cta{background:var(--brand);color:var(--brand-ink);font-weight:600;padding
   nav a.cta{margin-left:0}
   [id]{scroll-margin-top:16px}
 }
-/* 手機：選單改為單列、可左右滑動 */
-@media (max-width:700px){
-  nav{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 32px);margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  nav::-webkit-scrollbar{display:none}
-  nav a.cta{order:-1;margin-right:4px}
+.menu-btn{display:none}
+/* 手機：選單收進「選單」按鈕 */
+@media (max-width:768px){
+  header.top{position:sticky}
+  header.top .wrap{flex-direction:row;flex-wrap:wrap;align-items:center;height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px;cursor:pointer}
+  .menu-btn::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+  header.top.open .menu-btn::after{transform:rotate(-135deg) translateY(-2px)}
+  nav{display:none;width:100%;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0 6px}
+  header.top.open nav{display:grid}
+  nav a{font-size:16px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-align:center}
+  nav a.cta{margin:0;border-color:transparent}
+  [id]{scroll-margin-top:72px}
 }
 .progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:var(--brand)}
 
@@ -310,6 +332,28 @@ footer .mail{overflow-wrap:anywhere}
   .hero .badge i{animation:none}
 }
 .hero{min-height:calc(100svh - 64px);display:flex;align-items:center}
+.step-shot{display:none;margin:18px 0 0}
+.step-shot .win{box-shadow:0 2px 4px rgba(0,0,0,.04),0 8px 22px rgba(20,40,70,.10)}
+/* 手機：不做捲動特效，內容依序排列 */
+@media (max-width:768px){
+  .hero{min-height:0;display:block;padding:44px 0 40px}
+  .hero .actions{margin:24px 0 14px}
+  section{padding:56px 0}
+  .statement{padding:52px 0}
+  .statement p{font-size:clamp(24px,6.6vw,34px);margin:0 0 .35em}
+  .final{padding:64px 0}
+  .scrolly .pin{display:none}
+  .scrolly .steps,.scrolly.flat .steps{padding:4px 0 0}
+  .scrolly .step,.scrolly.flat .step{min-height:0;padding:28px 0 0;justify-content:flex-start}
+  .js .scrolly .step,.js .scrolly.live .step{opacity:1}
+  .step-shot{display:block}
+  .stats{margin:32px 0}
+  .tiles,.rules{margin-top:32px}
+  .bigshot{margin-top:32px}
+  .bigshot + .bigshot{margin-top:40px}
+  .ticks.row{margin-top:28px}
+  .faq,.dl{margin-top:32px}
+}
 .stat .big,.scrolly .step .num,.dl .n,.scrolly code{font-variant-numeric:tabular-nums}
 /* 避免段落最後一行只剩一兩個字 */
 p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
@@ -328,7 +372,8 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><img src="img/logo-64.png" alt=""><span>LibraShift <small>排班系統</small></span></a>
-    <nav aria-label="主要選單">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav">選單</button>
+    <nav id="mainnav" aria-label="主要選單">
       <a href="#speed">快速排班</a>
       <a href="#staffing">人力分布</a>
       <a href="#check">排班檢查</a>
@@ -381,14 +426,14 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
     <div class="center reveal">
       <span class="eyebrow">快速排班</span>
       <h2 class="h-l"><span class="nw">四個步驟，</span><span class="nw">完成一週班表。</span></h2>
-      <p class="lead">向下捲動，檢視實際操作畫面。</p>
+      <p class="lead">以下為操作示意圖。</p>
     </div>
     <div class="scrolly">
       <div class="steps">
-        <div class="step" data-step="1"><div class="num">01</div><h3 class="h-m"><span class="nw">依員工習慣，</span><span class="nw">推薦班段。</span></h3><p>在班表格按右鍵，選單最上方即列出這位員工近 8 週在本店常上的班段，點選即可填入。</p></div>
-        <div class="step" data-step="2"><div class="num">02</div><h3 class="h-m"><span class="nw">輸入數字，</span><span class="nw">即成班次。</span></h3><p>輸入 <code>7</code> 即為 7~15 班，快捷鍵可依門市自訂。亦可使用「複製上週」沿用前一週班表。</p></div>
-        <div class="step" data-step="3"><div class="num">03</div><h3 class="h-m"><span class="nw">請假與支援，</span><span class="nw">同一張表。</span></h3><p>請假與跨店支援皆標示在班表上。無論開啟哪家門市的班表，員工都能立即找到自己的班次。</p></div>
-        <div class="step" data-step="4"><div class="num">04</div><h3 class="h-m"><span class="nw">缺班時段，</span><span class="nw">即時標示。</span></h3><p>系統依各店營業時間，以紅色標出無人上班的時段。</p><ul class="mini"><li>營業時間外不列為缺班</li><li>點選紅格即可開啟補人</li><li>日期標題可查看各時段人數</li></ul></div>
+        <div class="step" data-step="1"><div class="num">01</div><h3 class="h-m"><span class="nw">依員工習慣，</span><span class="nw">推薦班段。</span></h3><p>在班表格按右鍵，選單最上方即列出這位員工近 8 週在本店常上的班段，點選即可填入。</p><figure class="step-shot"><div class="win"><a class="shotlink spotwrap" href="img/shots/speed-1.webp" target="_blank" rel="noopener" data-label="推薦班段" data-note="依近 8 週紀錄列出" data-x="63.6" data-y="38" data-w="19.5" data-h="46.5" data-mx="24.6" data-my="41.7" data-mw="55.7" data-mh="51.1"><picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-1-m.webp" width="809" height="585"><img loading="lazy" class="shot" alt="班表格按右鍵，選單最上方列出推薦班段" src="img/shots/crop/speed-1.webp" width="1600" height="445" data-full="img/shots/speed-1.webp" data-dratio="1600/445" data-mratio="809/585"></picture><div class="spot static" aria-hidden="true"></div><div class="callout static" aria-hidden="true"><b></b><span></span></div></a></div></figure></div>
+        <div class="step" data-step="2"><div class="num">02</div><h3 class="h-m"><span class="nw">輸入數字，</span><span class="nw">即成班次。</span></h3><p>輸入 <code>7</code> 即為 7~15 班，快捷鍵可依門市自訂。亦可使用「複製上週」沿用前一週班表。</p><figure class="step-shot"><div class="win"><a class="shotlink spotwrap" href="img/shots/speed-2.webp" target="_blank" rel="noopener" data-label="直接輸入" data-note="輸入 7 即為 7~15" data-x="27.4" data-y="22" data-w="12.9" data-h="13.5" data-mx="36.7" data-my="27.5" data-mw="25" data-mh="16.9"><picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-2-m.webp" width="831" height="528"><img loading="lazy" class="shot" alt="直接在班表格輸入班段" src="img/shots/crop/speed-2.webp" width="1600" height="653" data-full="img/shots/speed-2.webp" data-dratio="1600/653" data-mratio="831/528"></picture><div class="spot static" aria-hidden="true"></div><div class="callout static" aria-hidden="true"><b></b><span></span></div></a></div></figure></div>
+        <div class="step" data-step="3"><div class="num">03</div><h3 class="h-m"><span class="nw">請假與支援，</span><span class="nw">同一張表。</span></h3><p>請假與跨店支援皆標示在班表上。無論開啟哪家門市的班表，員工都能立即找到自己的班次。</p><figure class="step-shot"><div class="win"><a class="shotlink spotwrap" href="img/shots/speed-3.webp" target="_blank" rel="noopener" data-label="支援人員" data-note="他店支援者列於此區" data-x="0.4" data-y="30" data-w="98.8" data-h="37" data-mx="0.8" data-my="27" data-mw="99.2" data-mh="50"><picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-3-m.webp" width="900" height="442"><img loading="lazy" class="shot" alt="請假與跨店支援標示於班表" src="img/shots/crop/speed-3.webp" width="1600" height="517" data-full="img/shots/speed-3.webp" data-dratio="1600/517" data-mratio="900/442"></picture><div class="spot static" aria-hidden="true"></div><div class="callout static" aria-hidden="true"><b></b><span></span></div></a></div></figure></div>
+        <div class="step" data-step="4"><div class="num">04</div><h3 class="h-m"><span class="nw">缺班時段，</span><span class="nw">即時標示。</span></h3><p>系統依各店營業時間，以紅色標出無人上班的時段。</p><ul class="mini"><li>營業時間外不列為缺班</li><li>點選紅格即可開啟補人</li><li>日期標題可查看各時段人數</li></ul><figure class="step-shot"><div class="win"><a class="shotlink spotwrap" href="img/shots/speed-4.webp" target="_blank" rel="noopener" data-label="缺班時段" data-note="紅色格為無人上班的時段" data-x="13.8" data-y="73.2" data-w="71.5" data-h="18.4" data-mx="23.9" data-my="63.2" data-mw="51" data-mh="25.2"><picture><source media="(max-width:640px)" srcset="img/shots/crop/speed-4-m.webp" width="821" height="447"><img loading="lazy" class="shot" alt="缺班時段以紅色標示" src="img/shots/crop/speed-4.webp" width="1600" height="573" data-full="img/shots/speed-4.webp" data-dratio="1600/573" data-mratio="821/447"></picture><div class="spot static" aria-hidden="true"></div><div class="callout static" aria-hidden="true"><b></b><span></span></div></a></div></figure></div>
       </div>
       <div class="pin">
         <div class="win demo" id="demo">
@@ -402,7 +447,7 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
             <div class="callout" id="callout" aria-hidden="true"><b></b><span></span></div>
           </div>
         </div>
-        <p class="caption">實際程式畫面（示範資料）</p>
+        <p class="caption">畫面示意（示範資料）</p>
       </div>
     </div>
   </div>
@@ -522,7 +567,7 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
           </div>
         </a>
       </div>
-      <p class="caption">實際程式畫面（示範資料）</p>
+      <p class="caption">畫面示意（示範資料）</p>
     </div>
   </div>
 </section>
@@ -764,6 +809,14 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
     reveals.forEach(el => el.classList.add('in'));
   }
 
+  // 手機（≤768px）不使用捲動特效
+  const compact = matchMedia('(max-width:768px)');
+  const menuBtn = document.querySelector('.menu-btn'), header = document.querySelector('header.top');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => { const open = header.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); });
+    document.querySelectorAll('#mainnav a').forEach(a => a.addEventListener('click', () => { header.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }));
+  }
+
   // 快速排班：每個步驟切換對應的畫面
   const scrolly = document.querySelector('.scrolly');
   const speedLayers = [...document.querySelectorAll('#demo .layer')];
@@ -799,7 +852,7 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
     placeSpot(speedLayers.find(l => +l.dataset.step === s));
     document.querySelectorAll('.scrolly .step').forEach(x => x.classList.toggle('on', +x.dataset.step === s));
   }
-  if (!tall()) {
+  if (!tall() && !compact.matches) {
     scrolly.classList.add('live');
     const stepIo = new IntersectionObserver(entries => {
       entries.forEach(en => { if (en.isIntersecting) setStep(+en.target.dataset.step); });
@@ -859,7 +912,7 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
     ticking = false;
     const h = root.scrollHeight - innerHeight;
     prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
-    if (reduce || tall()) { lines.forEach(l => l.style.opacity = ''); return; }
+    if (reduce || tall() || compact.matches) { lines.forEach(l => l.style.opacity = ''); return; }
     lines.forEach(l => {
       const b = l.getBoundingClientRect();
       const d = Math.abs(b.top + b.height / 2 - innerHeight * 0.5) / (innerHeight * 0.5);
