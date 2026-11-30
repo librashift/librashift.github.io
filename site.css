@@ -28,7 +28,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 1rem/1.65 "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+  font: 1rem/1.7 "Segoe UI Variable Text", "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Heiti TC", "Noto Sans TC", "Noto Sans CJK TC", -apple-system, system-ui, sans-serif;
 }
 a { color: var(--brand); text-underline-offset: .2em; }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
@@ -50,7 +50,7 @@ header { border-bottom: 1px solid var(--line); }
   align-items: center;
   gap: .5rem;
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 700;
   text-decoration: none;
 }
 .brand img { border-radius: .35rem; }
@@ -65,7 +65,7 @@ nav a {
 nav a:hover { background: var(--soft); }
 
 section { padding-block: clamp(2rem, 6vw, 4.5rem); }
-h1, h2, h3 { line-height: 1.25; margin: 0; }
+h1, h2, h3 { line-height: 1.25; margin: 0; font-weight: 700; }
 h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
 h2 { font-size: clamp(1.65rem, 3.5vw, 2.25rem); margin-bottom: 1rem; }
 h3 { font-size: 1.125rem; }
