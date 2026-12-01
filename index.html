@@ -298,6 +298,8 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-top:4px;transition:transform .25s;flex:none}
 details[open] summary::after{transform:rotate(-135deg);margin-top:9px}
 details p{color:var(--muted);margin:10px 0 0;font-size:17px}
+details ul{color:var(--muted);margin:10px 0 0;padding-left:1.3em;font-size:17px}
+details li{margin:4px 0}
 
 /* contact */
 .contact-card{max-width:620px;margin:36px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;text-align:center}
@@ -729,6 +731,16 @@ p,li,summary,.dl .t,.ticks span,.caption{text-wrap:pretty}
       <details>
         <summary>勞基法檢查會影響儲存嗎？</summary>
         <p>不會。勞基法檢查僅作提醒，不會更改班表或薪資，也不會阻擋儲存。</p>
+      </details>
+      <details>
+        <summary>薪資試算有哪些需要注意的地方？</summary>
+        <ul>
+          <li>月薪人員於國定假日出勤，系統不自動加給，請自行加入。</li>
+          <li>國定假日當天超過 8 小時的部分，依假日倍數計算，不另計加班。</li>
+          <li>跨日班次整段歸屬於開始日，國定假日與月份皆依開始日判斷。</li>
+          <li>大夜時段的加班費以一般時薪計算。</li>
+        </ul>
+        <p>發薪前請依實際規定核對。</p>
       </details>
     </div>
   </div>
