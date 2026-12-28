@@ -7,8 +7,8 @@
 @media (prefers-color-scheme:dark) { :root { --bg:#000; --card:#1c1c1e; --ink:#f2f2f2; --sub:#c4c4c8; --line:#3a3a3d; --main:#3d8a7a; } }
 * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei UI",sans-serif; }
 main { max-width:480px; margin:auto; padding:28px 18px 40px; } h1 { margin:0; font-size:22px; font-weight:600; } p { margin:4px 0 16px; color:var(--sub); font-size:14px; }
-button, .g { display:block; width:100%; min-height:50px; padding:12px; border:0; border-radius:12px; font:inherit; text-align:center; text-decoration:none; background:var(--main); color:#fff; }
-button:active, .g:active { opacity:.8; } ul { list-style:none; margin:18px 0 0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+button { display:block; width:100%; min-height:50px; padding:12px; border:0; border-radius:12px; font:inherit; text-align:center; background:var(--main); color:#fff; }
+button + button { margin-top:10px; background:var(--card); color:var(--ink); border:1px solid var(--line); } button small { display:block; font-size:13px; opacity:.85; } button:active { opacity:.8; } ul { list-style:none; margin:18px 0 0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; }
 li { display:flex; align-items:center; gap:10px; padding:10px 14px; } li + li { border-top:1px solid var(--line); } li span { flex:1; } li small { display:block; color:var(--sub); font-size:13px; }
 li a { padding:10px 0; color:var(--ink); font-size:14px; }
 </style></head><body><main><h1>加入行事曆</h1><p id="say"></p><div id="act"></div><ul id="list" hidden></ul><p id="tip" style="margin-top:14px"></p></main>
@@ -40,25 +40,25 @@ function ics(list) {
 }
 function show() {
   const list = read(location.hash), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  $("act").textContent = ""; $("list").textContent = ""; $("list").hidden = !list.length;
+  $("act").textContent = ""; $("list").textContent = ""; $("list").hidden = true; $("tip").textContent = "";
   if (!list.length) { $("say").textContent = "這個連結沒有班別，請重新點班表上的姓名。"; return; }
-  $("say").textContent = `共 ${list.length} 班`;
-  const b = document.createElement("button"); b.textContent = "全部加入"; $("act").append(b);
-  const open = () => {
+  $("say").textContent = `共 ${list.length} 班，請選擇要加入的行事曆。`;
+  const button = (text, sub, run) => { const b = document.createElement("button"), t = document.createElement("small"); b.textContent = text; t.textContent = sub; b.append(t); b.onclick = run; $("act").append(b); };
+  const file = () => {
     const url = URL.createObjectURL(new Blob([ics(list)], { type: "text/calendar;charset=utf-8" }));
     if (ios) location.href = url; else { const a = document.createElement("a"); a.href = url; a.download = "班表.ics"; document.body.append(a); a.click(); a.remove(); }
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
-  b.onclick = open;
-  $("tip").textContent = ios ? "按「加入全部」後，可以選擇要放進 Apple 或 Google 的行事曆。" : "下載後打開檔案，選擇 Google 日曆。也可以在上面逐班加入。";
+  const google = () => { $("list").hidden = false; $("tip").textContent = ios ? "想一次全部加入 Google：先到 iPhone「設定」的行事曆帳號加入 Google，再按上面的「Apple 行事曆」，加入時選 Google 的行事曆。" : "按每一班旁邊的「加入」，再到 Google 按「儲存」。"; };
+  if (ios) { button("Apple 行事曆", "整週一次加入", file); button("Google 日曆", "逐班加入", google); }
+  else { button("整週一次加入", "下載後打開檔案，選 Google 日曆", file); button("Google 日曆", "逐班加入，不用下載", google); }
   for (const x of list) {
     const li = document.createElement("li"), s = document.createElement("span"), t = document.createElement("small"), a = document.createElement("a"), d = tw(x.start);
     s.textContent = `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${"日一二三四五六"[d.getUTCDay()]}）${clock(x.start)}～${clock(x.end)}`; t.textContent = x.store; s.append(t);
-    a.textContent = "Google"; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = "加入"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.onclick = () => { a.textContent = "✓ 已開啟"; };
     a.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${x.store} 上班`)}&dates=${utc(x.start)}/${utc(x.end)}`;
     li.append(s, a); $("list").append(li);
   }
-  if (ios) open();      // iPhone、iPad 直接跳出系統的加入畫面
 }
 addEventListener("hashchange", show); show();
 </script></body></html>
